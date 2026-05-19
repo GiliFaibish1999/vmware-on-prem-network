@@ -1,0 +1,28 @@
+#cloud-config
+hostname: jammy-vm
+manage_etc_hosts: true
+
+users:
+  - default
+  - name: gili
+    gecos: Gili Admin
+    groups: [adm, sudo]
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    plain_text_passwd: 'LabPass=123'
+
+ssh_pwauth: true
+disable_root: true
+
+runcmd:
+  - systemctl enable --now open-vm-tools || true
+  - systemctl enable --now ssh || true
+  - mkdir -p /etc/vmware-tools
+  - |
+    cat >/etc/vmware-tools/tools.conf <<'TOOLS'
+    [deployPkg]
+    enable-custom-scripts = true
+    TOOLS
+  - systemctl restart open-vm-tools || true
+
